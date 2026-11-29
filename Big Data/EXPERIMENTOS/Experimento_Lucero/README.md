@@ -1,4 +1,4 @@
-¿cómo responden las consultas cuando crece el volumen de datos?
+¿Cómo responden las consultas cuando crece el volumen de datos?
 
 Evaluación del comportamiento de consultas analíticas en Databricks (Apache Spark + Delta Lake) al incrementar progresivamente el volumen de la tabla de ventas gold_ventas del dataset Olist, de 108,643 a 1,218,643 registros.
 
@@ -69,7 +69,14 @@ Incremento de 1 millón	1,218,643	146,398,513.38	1,205,132	1,205,078
 
 Los ingresos se calculan con la suma de la columna price, sin incluir los costos de envío.
 
-<!-- Pega aquí la Figura 4: Crecimiento del volumen de datos por escenario --> <!-- Pega aquí la Figura 5: Evolución de los ingresos totales por escenario -->
+<img width="602" height="358" alt="image" src="https://github.com/user-attachments/assets/3a9b4b70-3065-4719-a25b-2d76fae6c096" />
+
+Figura 4. Crecimiento del volumen de datos por escenario. 
+
+<img width="602" height="438" alt="image" src="https://github.com/user-attachments/assets/8768290a-7131-4a39-ae8f-e517546089cb" />
+
+Figura 5. Evolución de los ingresos totales por escenario. 
+
 Tabla 2. Tiempos de ejecución de las consultas (segundos)
 Escenario	Ingresos (s)	Pedidos (s)	Clientes (s)	Análisis por categoría (s)
 Inicial	1.532	1.551	1.527	1.427
@@ -79,12 +86,16 @@ Incremento de 1 millón	1.873	2.188	2.027	1.897
 
 Los tiempos del escenario inicial se registraron sobre la tabla gold_ventas original (108,643 registros), antes de crear la tabla de experimento. Los tiempos se mantuvieron entre 1.43 y 2.77 segundos.
 
-<!-- Pega aquí la Figura 6: Tiempos de ejecución de consultas analíticas según el volumen de datos -->
+<img width="602" height="396" alt="image" src="https://github.com/user-attachments/assets/96179a2c-4daa-45cd-be43-4566e1c4d757" />
+
+Figura 6. Tiempos de ejecución de consultas analíticas según el volumen de datos. 
+
 Análisis por categoría (escenario final)
 
 Las tres categorías con mayores ingresos en el escenario final fueron:
 
 Categoría	Ingresos (R$)
+
 beleza_saude (belleza y salud)	13,919,262.64
 relogios_presentes (relojes y regalos)	13,198,501.04
 cama_mesa_banho (cama, mesa y baño)	11,473,732.17
@@ -92,20 +103,37 @@ cama_mesa_banho (cama, mesa y baño)	11,473,732.17
 Los ingresos, pedidos y clientes aumentan porque los identificadores se modificaron al generar los datos sintéticos; no representan un crecimiento real de transacciones o clientes.
 
 Conclusiones
+
 El experimento permitió evaluar el comportamiento de la solución Big Data ante el crecimiento progresivo de los datos, alcanzando un volumen final de 1,218,643 registros.
+
 Entre el escenario inicial y el final el volumen creció aproximadamente 11 veces, mientras que los tiempos de las consultas aumentaron entre 22 % y 41 % (por ejemplo, ingresos pasó de 1.532 s a 1.873 s y pedidos de 1.551 s a 2.188 s). El tiempo no creció de forma proporcional al volumen.
+
 La consulta de pedidos únicos (COUNT DISTINCT) fue la más lenta en los cuatro escenarios, con un máximo de 2.770 s en el incremento de 10 mil. Esto puede deberse a que contar valores distintos exige más procesamiento que una suma o un conteo simple.
+
 Las consultas registraron tiempos de entre 1.43 y 2.77 segundos; no se observó un aumento proporcional de los tiempos pese al incremento del volumen.
+
 Databricks permitió ejecutar las consultas sobre más de un millón de registros en tiempos reducidos. Para confirmar la escalabilidad sería necesario realizar más repeticiones, controlar la caché y evaluar volúmenes mayores.
+
 Recomendaciones
+
 Repetir las mediciones y usar la mediana: ejecutar cada consulta entre 3 y 5 veces por escenario, descartar la primera ejecución (calentamiento) y reportar mediana y desviación estándar.
+
 Particionar la tabla Delta por año y mes: aplicar particionamiento sobre la fecha de compra y ejecutar OPTIMIZE, para reducir la lectura de datos en consultas filtradas por periodo cuando el volumen siga creciendo.
+
 Evaluar volúmenes mayores con la caché controlada: repetir el experimento con más de 1.2 millones de registros y comparar ejecuciones con y sin caché.
+
 Limitaciones
+
 Datos sintéticos: los registros agregados se generaron a partir de información existente; no representan nuevas transacciones reales.
+
 Identificadores modificados: la generación de identificadores diferenciados incrementó artificialmente los conteos de pedidos y clientes únicos.
+
 Cantidad de mediciones: se registró un tiempo por consulta y escenario; no se calcularon medianas ni desviaciones estándar.
+
 Variación del entorno: los tiempos pueden verse afectados por la caché, la planificación de consultas y los recursos del entorno Serverless.
+
 Alcance del volumen: el experimento llegó a aproximadamente 1.22 millones de registros; no se puede asegurar el mismo comportamiento con volúmenes mucho mayores.
+
 Aleatoriedad sin semilla: los registros sintéticos se generaron con funciones aleatorias sin semilla fija, por lo que una nueva ejecución puede variar los valores de ingresos.
+
 Clientes únicos: el número de clientes únicos no aumentó exactamente en la cantidad de registros agregados; no se determinó la causa de la diferencia.
