@@ -2,6 +2,10 @@
 
 Evaluación de consultas analíticas en Databricks al incrementar el volumen de la tabla `gold_ventas` del dataset Olist, de **108,643 a 1,218,643 registros**.
 
+## Pregunta experimental
+
+¿Cómo cambian los tiempos de ejecución de las consultas analíticas y los indicadores de ventas cuando la tabla de ventas pasa de 108,643 a más de un millón de registros?
+
 ## Objetivo
 
 Evaluar el rendimiento de la solución Big Data en Databricks ante el incremento progresivo del volumen de datos, mediante registros sintéticos en la tabla de ventas, registrando los tiempos de ejecución de las consultas en cada escenario.
