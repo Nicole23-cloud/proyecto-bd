@@ -90,23 +90,8 @@ Ejecutar las celdas en orden, de arriba hacia abajo:
 | Vendedores rechazados en cuarentena | 0 |
 | Ítems con precio atípico (marcados, no eliminados) | 84,424 (7.49 %) |
 
-### Capturas
 
-**Test 4: función de ventana (ranking por estado)**
 
-![Figura 1. Resultado del Test 4: ranking con ROW_NUMBER (270 filas, 2.301 s)](docs/img/figura1_test4_ranking.png)
-
-**Test 2: agregación con GROUP BY**
-
-![Figura 2. Resultado del Test 2: GROUP BY por estado y año (20 filas, 2.793 s)](docs/img/figura2_test2_groupby.png)
-
-![Figura 3. Ingresos totales por estado del cliente, 2017 vs 2018](docs/img/figura3_ingresos_estado.png)
-
-**Comparación de volumen entre versiones**
-
-![Figura 4. Total de registros: olist_limpioro (1,126,500) vs olist_nuevo (108,638)](docs/img/figura4_total_registros.png)
-
-> Las Figuras 1 y 2 muestran los resultados de `olist_nuevo`: cada celda contiene dos consultas (una por esquema) y Databricks muestra solo el resultado de la última.
 
 ## Conclusiones
 
