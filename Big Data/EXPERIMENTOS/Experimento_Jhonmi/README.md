@@ -1,167 +1,122 @@
-# Limpieza y validación del dataset Olist x10 (PySpark + Databricks)
+# Experimento: ¿cómo cambia el rendimiento al multiplicar por 10 el volumen de datos?
 
-Pipeline de calidad de datos y modelado analítico sobre el dataset de comercio electrónico **Olist** (versión ampliada "x10", cerca de un millón de pedidos). El proyecto diagnostica seis tablas crudas, las limpia, las publica como tablas Delta en Databricks y construye una tabla analítica final (`gold_ventas`) con un registro por ítem de pedido. Al final se valida el resultado frente a la versión original del dataset.
+Pruebas de rendimiento de consultas SQL en Databricks sobre la tabla `gold_ventas` del conjunto de datos Olist, comparando una versión ampliada diez veces (x10) con la versión original.
 
 ![Figura 3. Ingresos totales por estado del cliente, 2017 vs 2018](docs/img/figura3_ingresos_estado.png)
 
-## Tabla de contenidos
+## Pregunta experimental
 
-1. [Objetivo](#objetivo)
-2. [Datos de entrada](#datos-de-entrada)
-3. [Requisitos](#requisitos)
-4. [Cómo reproducirlo](#cómo-reproducirlo)
-5. [Reglas de limpieza](#reglas-de-limpieza)
-6. [Resultados principales](#resultados-principales)
-7. [Limitaciones](#limitaciones)
-8. [Estructura del repositorio](#estructura-del-repositorio)
-9. [Autor](#autor)
+¿Siguen respondiendo en un tiempo razonable las consultas con funciones de ventana y agregaciones cuando el volumen de datos aumenta unas 10 veces, y se mantiene la estructura de los datos frente a la versión original?
 
 ## Objetivo
 
-Construir un proceso reproducible que transforme seis archivos CSV crudos en un modelo de datos limpio y listo para análisis, y comprobar que el resultado es consistente con la versión original del dataset.
+Determinar cómo influye el aumento de volumen (de 108,638 a 1,126,500 registros) en el rendimiento de las consultas y en la estructura de una tabla de ventas, después de limpiar y modelar los datos para que la medición sea confiable.
 
-Objetivos específicos:
+## Hipótesis
 
-1. Diagnosticar la calidad de las tablas: nulos, vacíos, duplicados, registros mal formados y valores inválidos.
-2. Aplicar reglas de limpieza justificadas (normalización, imputación, validación de dominios e integridad referencial) sin perder datos de forma silenciosa.
-3. Publicar las tablas limpias y la tabla `gold_ventas`.
-4. Verificar la tabla final con consultas analíticas y pruebas SQL, y compararla con `olist_nuevo.gold_ventas`.
+- **H1**: Las consultas con función de ventana y con agregación responden en pocos segundos aun con 10 veces más datos.
+- **H2**: La versión x10 conserva la estructura de la original (ítems por pedido, pedidos por cliente y ticket promedio).
+- **H0**: El aumento de volumen vuelve las consultas poco prácticas o altera la estructura de los datos.
 
-## Datos de entrada
+## Archivos
 
-El proyecto usa seis archivos CSV del dataset público [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), en su versión ampliada "x10". **Los archivos no se incluyen en este repositorio** por su tamaño.
-
-| Tabla | Archivo | Filas | Columnas |
-|---|---|---|---|
-| Categorías | `olist_category_name_translation_dataset_x10.csv` | 710 | 2 |
-| Clientes | `olist_customers_dataset_x10.csv` | 994,410 | 5 |
-| Ítems de pedido | `olist_order_items_dataset_x10.csv` | 1,126,500 | 7 |
-| Pedidos | `olist_orders_dataset_x10.csv` | 994,410 | 8 |
-| Productos | `olist_products_dataset_x10.csv` | 329,510 | 9 |
-| Vendedores | `olist_sellers_dataset_x10.csv` | 30,963 | 4 |
+| Archivo | Descripción |
+|---|---|
+| `notebooks/NRodriguez.ipynb` | Cuaderno de Databricks con la limpieza, el modelado y el experimento |
+| `docs/Informe_del_experimento_Olist_x10_con_figuras.docx` | Informe con objetivo, procedimiento, configuración, resultados, conclusiones, limitaciones y las capturas |
+| `docs/img/` | Capturas de las pruebas (Figuras 1 a 4) |
+| `.gitignore` | Excluye los CSV y archivos temporales |
+| `README.md` | Este archivo |
 
 ## Requisitos
 
-- Databricks (el notebook usa `spark`, `display()`, `%sql` y Unity Catalog).
-- Cómputo con Apache Spark (PySpark).
+- Databricks con Apache Spark (PySpark) y Unity Catalog.
 - Permisos para leer el volumen de entrada y crear esquemas y tablas en el catálogo `workspace`.
-- Para las celdas finales de comparación: el esquema `workspace.olist_nuevo` con la tabla `gold_ventas` de la versión original (columnas en inglés). **No se crea en este notebook.**
+- Los seis CSV del dataset [Olist en Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), versión x10, en el volumen `/Volumes/workspace/bdrodriguez/unidad_r/SemFinal/` (los archivos no se incluyen en este repositorio por su tamaño).
+- Para las pruebas de comparación: el esquema `workspace.olist_nuevo` con la tabla `gold_ventas` de la versión original (columnas en inglés). No se crea en este notebook.
 
-Variable a ajustar en la primera celda según tu entorno:
+## Cómo ejecutar
 
-```python
-ruta = "/Volumes/workspace/bdrodriguez/unidad_r/SemFinal/"
-```
+Ejecutar las celdas en orden, de arriba hacia abajo:
 
-## Cómo reproducirlo
-
-1. Sube los seis CSV al volumen de Databricks y actualiza la variable `ruta`.
-2. Importa `notebooks/NRodriguez.ipynb` en tu workspace.
-3. Ejecuta las celdas **de arriba hacia abajo**, sin saltarte ninguna:
-
-| Fase | Contenido | Punto de control |
-|---|---|---|
-| 1. Carga y exploración | Lectura de los seis CSV, filas, columnas y esquema | Seis DataFrames cargados |
-| 2. Diagnóstico | Nulos, vacíos, duplicados, vendedores sospechosos, líneas con campos de más o de menos | Anomalías identificadas |
-| 3. Limpieza | Vendedores, productos, clientes, pedidos, ítems e integridad referencial | Tabla `resumen` antes/después |
-| 4. Persistencia | Esquema `olist_limpioro` y tablas `tb_*` | Cinco tablas listadas |
-| 5. Tabla Gold | `gold_ventas` (39 columnas, grano de ítem) | Filas = ítems, sin duplicados |
-| 6. Evaluación | Consultas analíticas, Test 2, Test 4 y comparación con `olist_nuevo` | Resultados coherentes |
-
-> Consejo: en Databricks, una celda `%sql` con varias sentencias muestra solo el resultado de la última. Si quieres ver ambas consultas de los Test 2 y Test 4, ejecútalas en celdas separadas.
-
-## Reglas de limpieza
-
-| Elemento | Regla |
+| Paso | Qué hace |
 |---|---|
-| Vendedores | Relectura con `multiLine`, normalización de texto, código postal a 5 dígitos, recorte de ciudades con texto adicional, relleno de ciudad por la más frecuente de su código postal, validación de estado y deduplicación por `seller_id` |
-| Productos | Corrección de columnas con error ortográfico (`lenght` a `length`), peso y medidas menores o iguales a 0 pasan a nulo, bandera `sin_info_producto`, imputación por mediana (peso 700 g, largo 26 cm, alto 14 cm, ancho 20 cm) y traducción de categorías |
-| Clientes | Validación de estado (27 UF) y ciudad, código postal a 5 dígitos |
-| Pedidos | Conversión de fechas, estados válidos, anulación de entregas anteriores a la compra, variables `anio`, `mes`, `dias_entrega` y `entrega_tardia` |
-| Ítems | Precio mayor que 0, flete mayor o igual a 0, `total_item`, y marcado de atípicos por IQR (límite 281.68). **Se marcan, no se eliminan** |
-| Integridad referencial | Solo se conservan ítems con pedido, producto y vendedor existentes |
+| 1. Carga | Define `ruta` y lee los seis CSV (categorías, clientes, ítems, pedidos, productos y vendedores) |
+| 2. Diagnóstico | Cuenta filas, nulos, vacíos y duplicados; revisa vendedores sospechosos y líneas con campos de más o de menos |
+| 3. Limpieza | Normaliza texto, imputa productos por mediana, valida estados y fechas, marca precios atípicos (IQR, límite 281.68) y verifica integridad referencial |
+| 4. Guardar tablas limpias | Crea el esquema `olist_limpioro` y guarda las tablas `tb_clientes`, `tb_vendedores`, `tb_productos`, `tb_pedidos` y `tb_items` |
+| 5. Tabla Gold | Une las tablas en `gold_ventas` (1,126,500 filas, 39 columnas, un registro por ítem de pedido) |
+| 6. Control | Verifica que las filas de `gold_ventas` igualen a los ítems y que no haya duplicados por (`id_pedido`, `num_item`) |
+| 7. Consultas analíticas | Ingresos por mes, categorías con más ingresos y entregas por estado |
+| 8. Pruebas de rendimiento | Ejecuta Test 4 (ventana), Test 2 (agregación) y la comparación de volumen con `olist_nuevo` |
 
-## Resultados principales
+## Metodología
 
-### Efecto de la limpieza
+- **Variable independiente:** versión del conjunto de datos (`olist_limpioro.gold_ventas`, x10, frente a `olist_nuevo.gold_ventas`, original).
+- **Métricas:** tiempo de ejecución de la celda, registros, pedidos únicos, clientes únicos, vendedores únicos, ingresos totales, ítems por pedido, pedidos por cliente y ticket promedio.
+- **Consultas:** (a) Test 4: ranking de los 10 mayores montos por estado del cliente en 2018 con `ROW_NUMBER() OVER (PARTITION BY ...)`; (b) Test 2: pedidos, ingresos totales y precio promedio por estado del cliente y año con `GROUP BY` (top 20); (c) comparación de volumen y estructura con dos CTE y `UNION ALL`.
+- **Controles:** limpieza previa con la misma lógica, verificación de que no hay duplicados ni registros huérfanos, y comparación de proporciones estructurales entre versiones. No se hicieron repeticiones ni control de caché (ver Conclusiones).
 
-| Tabla | Filas antes | Filas después | Removidas |
+## Resultados obtenidos
+
+### Tiempos de las pruebas
+
+| Prueba | Qué mide | Tiempo | Filas del resultado |
 |---|---|---|---|
-| Clientes | 994,410 | 994,410 | 0 |
-| Vendedores | 30,963 | 30,950 | 13 |
-| Productos | 329,510 | 329,510 | 0 |
-| Pedidos | 994,410 | 994,410 | 0 |
-| Ítems | 1,126,500 | 1,126,500 | 0 |
+| Test 4: Window Functions | Función de ventana | 2.301 s | 270 |
+| Test 2: GROUP BY | Agregación | 2.793 s | 20 |
+| Comparación de volumen y estructura | Dos CTE con `UNION ALL` | 3.5 s | 2 |
 
-- Las 13 filas "removidas" de vendedores corresponden a registros partidos por un salto de línea dentro del campo ciudad, que se recuperan al leer con `multiLine`. La cuarentena quedó en 0.
-- 610 productos sin atributos descriptivos quedaron marcados con `sin_info_producto = true`.
-- 84,424 ítems (7.49 %) se marcaron como precios atípicos.
-
-### Tabla `gold_ventas`
-
-| Verificación | Resultado |
-|---|---|
-| Filas | 1,126,500 (igual a ítems de origen) |
-| Duplicados por (`id_pedido`, `num_item`) | 0 |
-| Columnas | 39 |
-| Pedidos únicos | 986,660 |
-| Clientes únicos | 954,200 |
-| Vendedores únicos | 30,950 |
-
-### Comparación con la versión original
+### Volumen y estructura
 
 | Métrica | olist_limpioro (x10) | olist_nuevo (original) |
 |---|---|---|
 | Registros | 1,126,500 | 108,638 |
 | Pedidos únicos | 986,660 | 95,127 |
+| Clientes únicos | 954,200 | 92,079 |
+| Vendedores únicos | 30,950 | 2,912 |
+| Ingresos totales | 161,998,137 | 15,216,420 |
 | Ítems por pedido | 1.14 | 1.14 |
 | Pedidos por cliente | 1.03 | 1.03 |
 | Ticket promedio | 164.19 | 159.96 |
 
-La versión x10 conserva la estructura de la original: razones de escala cercanas a 10 y proporciones idénticas de ítems por pedido y pedidos por cliente.
+### Control de calidad de la tabla Gold
 
-### Figuras
+| Verificación | Resultado |
+|---|---|
+| Filas de `gold_ventas` frente a ítems de origen | 1,126,500 = 1,126,500 |
+| Duplicados por (`id_pedido`, `num_item`) | 0 |
+| Columnas | 39 |
+| Vendedores rechazados en cuarentena | 0 |
+| Ítems con precio atípico (marcados, no eliminados) | 84,424 (7.49 %) |
 
-![Figura 1. Resultado del Test 4: ranking con ROW_NUMBER](docs/img/figura1_test4_ranking.png)
+### Capturas
 
-![Figura 2. Resultado del Test 2: GROUP BY por estado y año](docs/img/figura2_test2_groupby.png)
+**Test 4: función de ventana (ranking por estado)**
+
+![Figura 1. Resultado del Test 4: ranking con ROW_NUMBER (270 filas, 2.301 s)](docs/img/figura1_test4_ranking.png)
+
+**Test 2: agregación con GROUP BY**
+
+![Figura 2. Resultado del Test 2: GROUP BY por estado y año (20 filas, 2.793 s)](docs/img/figura2_test2_groupby.png)
 
 ![Figura 3. Ingresos totales por estado del cliente, 2017 vs 2018](docs/img/figura3_ingresos_estado.png)
 
-![Figura 4. Total de registros: olist_limpioro vs olist_nuevo](docs/img/figura4_total_registros.png)
+**Comparación de volumen entre versiones**
 
-> Las Figuras 1 y 2 corresponden a resultados sobre `olist_nuevo.gold_ventas`.
+![Figura 4. Total de registros: olist_limpioro (1,126,500) vs olist_nuevo (108,638)](docs/img/figura4_total_registros.png)
 
-## Limitaciones
+> Las Figuras 1 y 2 muestran los resultados de `olist_nuevo`: cada celda contiene dos consultas (una por esquema) y Databricks muestra solo el resultado de la última.
 
-- **Los datos x10 son una replicación, no datos nuevos.** Las categorías aparecen como `health_beauty_x1` a `health_beauty_x9`, por lo que el top 10 por ingresos está formado por copias de una misma categoría. Habría que consolidar el sufijo `_xN` antes de analizar categorías.
-- **Fechas posiblemente desplazadas.** La serie llega hasta 2019, mientras que el dataset original abarca hasta 2018. Las tendencias temporales pueden ser un efecto de la replicación.
-- **Comparación no estrictamente equivalente.** La construcción de `olist_nuevo.gold_ventas` no se muestra en el notebook.
-- **Pruebas de rendimiento limitadas.** Una sola ejecución por prueba, sin control de caché ni documentación del clúster. Los tiempos guardados incluyen ambas consultas de cada celda, por lo que no permiten comparar el rendimiento entre esquemas.
-- **Reglas de validación sin casos reales.** Cuarentena de vendedores, rechazo de clientes, estados inválidos y entregas incoherentes dieron 0 casos.
-- **Imputación simple.** Las medidas de 610 productos se completaron con medianas globales aproximadas (`approxQuantile`).
-- **Alcance.** No se incluyen las tablas de pagos, reseñas ni geolocalización, y el notebook no indica la moneda.
-- **Reproducibilidad.** No se guardó la versión del runtime y `approxQuantile` puede variar levemente entre ejecuciones.
+## Conclusiones
 
-## Estructura del repositorio
-
-```
-.
-├── README.md
-├── notebooks/
-│   └── NRodriguez.ipynb
-├── docs/
-│   ├── Informe_del_experimento_Olist_x10_con_figuras.docx
-│   └── img/
-│       ├── figura1_test4_ranking.png
-│       ├── figura2_test2_groupby.png
-│       ├── figura3_ingresos_estado.png
-│       └── figura4_total_registros.png
-└── .gitignore
-```
+- **H1 se cumple:** las tres consultas se ejecutaron en 2.3 a 3.5 s sobre 1,126,500 filas, unas 10.4 veces más que la versión original.
+- **H2 se cumple:** la estructura se conserva idéntica (1.14 ítems por pedido y 1.03 pedidos por cliente) y el ticket promedio difiere solo 2.6 % (164.19 frente a 159.96).
+- **No se puede cuantificar la diferencia de rendimiento entre versiones:** los resultados guardados de los Test 2 y 4 corresponden solo a `olist_nuevo`, y cada tiempo cubre las dos consultas de la celda. Para medirlo, hay que ejecutar cada consulta en una celda separada.
+- **Limitación:** una sola corrida por prueba, sin repeticiones, sin control de caché y sin documentar el tamaño del clúster; los tiempos son orientativos. Además, los datos x10 son una replicación: las categorías aparecen como `health_beauty_x1` a `health_beauty_x9` y la serie llega hasta 2019 (el original abarca hasta 2018), por lo que las tendencias por categoría y por fecha no son datos independientes.
 
 ## Autor
 
-**N. Rodríguez** — Proyecto de Big Data / Ingeniería de datos.
+**N. Rodríguez**
 
-Dataset original: [Olist en Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (licencia CC BY-NC-SA 4.0).
+Dataset original: [Olist en Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
