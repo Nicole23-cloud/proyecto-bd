@@ -2,7 +2,7 @@
 
 Pruebas de rendimiento de consultas SQL en Databricks sobre la tabla `gold_ventas` del conjunto de datos Olist, comparando una versión ampliada diez veces (x10) con la versión original.
 
-![Figura 3. Ingresos totales por estado del cliente, 2017 vs 2018](docs/img/figura3_ingresos_estado.png)
+
 
 ## Pregunta experimental
 
