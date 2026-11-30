@@ -1,8 +1,20 @@
-# Limpieza y validación del dataset Olist x10 
+# Limpieza y validación del dataset Olist x10 (PySpark + Databricks)
 
-Pipeline de calidad de datos y modelado analítico sobre el dataset de comercio electrónico **Olist** (versión ampliada "x10", cerca de un millón de pedidos). El proyecto diagnostica seis tablas crudas, las limpia, las publica como tablas en Databricks y construye una tabla analítica final (`gold_ventas`) con un registro por ítem de pedido. Al final se valida el resultado frente a la versión original del dataset.
+Pipeline de calidad de datos y modelado analítico sobre el dataset de comercio electrónico **Olist** (versión ampliada "x10", cerca de un millón de pedidos). El proyecto diagnostica seis tablas crudas, las limpia, las publica como tablas Delta en Databricks y construye una tabla analítica final (`gold_ventas`) con un registro por ítem de pedido. Al final se valida el resultado frente a la versión original del dataset.
 
 ![Figura 3. Ingresos totales por estado del cliente, 2017 vs 2018](docs/img/figura3_ingresos_estado.png)
+
+## Tabla de contenidos
+
+1. [Objetivo](#objetivo)
+2. [Datos de entrada](#datos-de-entrada)
+3. [Requisitos](#requisitos)
+4. [Cómo reproducirlo](#cómo-reproducirlo)
+5. [Reglas de limpieza](#reglas-de-limpieza)
+6. [Resultados principales](#resultados-principales)
+7. [Limitaciones](#limitaciones)
+8. [Estructura del repositorio](#estructura-del-repositorio)
+9. [Autor](#autor)
 
 ## Objetivo
 
@@ -17,7 +29,7 @@ Objetivos específicos:
 
 ## Datos de entrada
 
-Seis archivos CSV del dataset público [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), en su versión ampliada "x10". **Los archivos no se incluyen en este repositorio** por su tamaño.
+El proyecto usa seis archivos CSV del dataset público [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), en su versión ampliada "x10". **Los archivos no se incluyen en este repositorio** por su tamaño.
 
 | Tabla | Archivo | Filas | Columnas |
 |---|---|---|---|
@@ -56,7 +68,7 @@ ruta = "/Volumes/workspace/bdrodriguez/unidad_r/SemFinal/"
 | 5. Tabla Gold | `gold_ventas` (39 columnas, grano de ítem) | Filas = ítems, sin duplicados |
 | 6. Evaluación | Consultas analíticas, Test 2, Test 4 y comparación con `olist_nuevo` | Resultados coherentes |
 
-> Consejo: en Databricks, una celda `%sql` con varias sentencias muestra solo el resultado de la última. Para ver ambas consultas de los Test 2 y Test 4, ejecútalas en celdas separadas.
+> Consejo: en Databricks, una celda `%sql` con varias sentencias muestra solo el resultado de la última. Si quieres ver ambas consultas de los Test 2 y Test 4, ejecútalas en celdas separadas.
 
 ## Reglas de limpieza
 
@@ -150,6 +162,6 @@ La versión x10 conserva la estructura de la original: razones de escala cercana
 
 ## Autor
 
-**N. Rodríguez**
+**N. Rodríguez** — Proyecto de Big Data / Ingeniería de datos.
 
-Dataset original: [Olist en Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
+Dataset original: [Olist en Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (licencia CC BY-NC-SA 4.0).
