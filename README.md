@@ -1,10 +1,10 @@
-# 📊 Proyecto Integrador: Busniness Inteligence y Big Data (Dataset Olist)
+# Proyecto Integrador: Busniness Inteligence y Big Data (Dataset Olist)
 
 Repositorio oficial del proyecto académico enfocado en el diseño de una arquitectura de datos end-to-end utilizando el dataset público de comercio electrónico **Olist**, abarcando desde el modelado relacional y procesamiento distribuido en **Databricks** hasta la visualización analítica en **Power BI**.
 
 ---
 
-## 📁 Estructura del Repositorio
+## Estructura del Repositorio
 
 En este repositorio encontrará 4 carpetas principales organizadas según las etapas del proyecto:
 
