@@ -16,6 +16,7 @@ Determinar cómo influye el aumento de volumen (de 108,638 a 1,126,500 registros
 
 - **H1**: Las consultas con función de ventana y con agregación responden en pocos segundos aun con 10 veces más datos.
 - **H2**: La versión x10 conserva la estructura de la original (ítems por pedido, pedidos por cliente y ticket promedio).
+- **H0**: El aumento de volumen vuelve las consultas poco prácticas o altera la estructura de los datos.
 
 
 ## Archivos
@@ -97,7 +98,6 @@ Ejecutar las celdas en orden, de arriba hacia abajo:
 
 - **H1 se cumple:** las tres consultas se ejecutaron en 2.3 a 3.5 s sobre 1,126,500 filas, unas 10.4 veces más que la versión original.
 - **H2 se cumple:** la estructura se conserva idéntica (1.14 ítems por pedido y 1.03 pedidos por cliente) y el ticket promedio difiere solo 2.6 % (164.19 frente a 159.96).
-- **No se puede cuantificar la diferencia de rendimiento entre versiones:** los resultados guardados de los Test 2 y 4 corresponden solo a `olist_nuevo`, y cada tiempo cubre las dos consultas de la celda. Para medirlo, hay que ejecutar cada consulta en una celda separada.
 - **Limitación:**  los datos x10 son una replicación: las categorías aparecen como `health_beauty_x1` a `health_beauty_x9` y la serie llega hasta 2019 (el original abarca hasta 2018), por lo que las tendencias por categoría y por fecha no son datos independientes.
 
 ## Autor
