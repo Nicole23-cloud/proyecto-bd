@@ -1,4 +1,4 @@
-# Limpieza y validación del dataset Olist x10 (PySpark + Databricks)
+# Limpieza y validación del dataset Olist x10 
 
 Pipeline de calidad de datos y modelado analítico sobre el dataset de comercio electrónico **Olist** (versión ampliada "x10", cerca de un millón de pedidos). El proyecto diagnostica seis tablas crudas, las limpia, las publica como tablas en Databricks y construye una tabla analítica final (`gold_ventas`) con un registro por ítem de pedido. Al final se valida el resultado frente a la versión original del dataset.
 
