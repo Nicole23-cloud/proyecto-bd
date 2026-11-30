@@ -30,7 +30,6 @@ Contiene los entregables enfocados en la explotación analítica y toma de decis
 Recopila el respaldo visual y documental de todo el desarrollo y pruebas realizadas por el equipo:
 * Capturas de pantalla de la ejecución de pipelines, clústeres y consultas en Databricks.
 * Pruebas de funcionamiento de los tableros en Power BI y validaciones de datos.
-* Registros de avance, reuniones y entregables parciales.
 
 ---
 
