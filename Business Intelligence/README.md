@@ -1,59 +1,75 @@
-# BI-08. Evaluación del rendimiento mediante ejecuciones repetidas y caché
+# Business Intelligence – Proyecto Olist
 
-Prueba de rendimiento en **SQL Server** sobre la tabla `dbo.fact_ventas` de la base `DATAMART_OLIST`, para analizar la estabilidad de los tiempos de respuesta cuando se ejecuta la misma consulta de forma consecutiva.
+## Descripción
+
+Esta carpeta contiene el desarrollo de la solución de Business Intelligence (BI) del proyecto Olist, orientada al análisis y optimización de la gestión de ventas.
+
+La solución utiliza un Data Mart implementado en SQL Server y Power BI para transformar los datos comerciales en información útil para el análisis del desempeño de los vendedores y el posicionamiento en el mercado.
+
+El análisis considera únicamente los pedidos entregados, permitiendo trabajar con información correspondiente a ventas concretadas.
 
 ## Objetivo
 
-Evaluar el rendimiento de SQL Server mediante la ejecución repetida de una consulta, analizando la estabilidad de los tiempos de respuesta y el posible aprovechamiento de la caché del motor.
+Implementar una solución de Business Intelligence que permita analizar la información de ventas de Olist mediante un modelo dimensional y reportes interactivos, facilitando la evaluación del desempeño comercial.
 
-## Hipótesis
+## Herramientas utilizadas
 
-- **H1:** el tiempo promedio por consulta se mantiene estable entre las cinco ejecuciones, con una variación menor al 5 % entre el promedio más bajo y el más alto.
-- **H2:** las ejecuciones posteriores a la primera no son más lentas que esta, porque SQL Server puede reutilizar desde memoria las páginas ya leídas.
-- **H0:** los tiempos varían de forma importante (5 % o más) y no muestran un patrón asociado a la caché.
+- **SQL Server:** almacenamiento y gestión del Data Mart.
+- **Power BI:** elaboración de reportes y visualizaciones interactivas.
+- **SQL:** consultas y operaciones para la preparación y análisis de los datos.
 
-## Archivos
+## Data Mart
 
-| Archivo | Descripción |
-|---|---|
-| `BI-08_con_hipotesis.docx` | Informe con objetivo, hipótesis, código, resultados, análisis, conclusión y capturas |
-| `README_BI-08.md` | Este archivo |
+Se desarrolló una base de datos denominada `DATAMART_OLIST`, organizada mediante un modelo dimensional compuesto por una tabla de hechos y dimensiones.
 
-## Requisitos
+### Tablas implementadas
 
-- Microsoft SQL Server y SQL Server Management Studio (SSMS).
-- Base de datos `DATAMART_OLIST` con la tabla `dbo.fact_ventas`.
-- Permiso de lectura sobre la tabla. La prueba no modifica ni elimina registros.
+| Tabla | Registros |
+|---|---:|
+| `fact_ventas` | 108638 |
+| `dim_cliente` | 96478 |
+| `dim_vendedor` | 2970 |
+| `dim_producto` | 31621 |
+| `dim_tiempo` | 612 |
 
-## Cómo ejecutar
+La tabla de hechos `fact_ventas` contiene la información de las ventas y se relaciona con las dimensiones para facilitar el análisis desde diferentes perspectivas.
 
-1. Abrir una nueva consulta en SSMS y seleccionar `DATAMART_OLIST`.
-2. Pegar y ejecutar el bloque SQL de la sección 4 del informe (un único bloque que automatiza todo).
-3. El código usa dos bucles: uno externo (5 ejecuciones) y uno interno (100 consultas `COUNT_BIG(*)` por ejecución).
-4. Al terminar muestra dos resultados: el detalle de las 5 ejecuciones y el resumen (promedio general, mínimo y máximo).
+## Análisis en Power BI
 
-## Metodología
+Se desarrollaron visualizaciones e indicadores para explorar la información comercial de Olist.
 
-- 5 ejecuciones × 100 consultas = **500 consultas** en total.
-- Se mide el tiempo total de cada grupo con `SYSDATETIME()` y `DATEDIFF_BIG` (en milisegundos).
-- Se calcula el promedio por consulta dividiendo entre 100.
-- No se limpió la caché del servidor.
+El análisis permite examinar aspectos como:
 
-## Resultados
+- Desempeño de los vendedores.
+- Comportamiento de las ventas.
+- Participación de los productos.
+- Distribución de las ventas por ubicación.
+- Evolución de las ventas a través del tiempo.
 
-| Prueba | Consultas | Registros | Tiempo total (ms) | Promedio (ms) |
-|---|---|---|---|---|
-| 1 | 100 | 108 638 | 865.324 | 8.653 |
-| 2 | 100 | 108 638 | 854.984 | 8.550 |
-| 3 | 100 | 108 638 | 842.603 | 8.426 |
-| 4 | 100 | 108 638 | 849.292 | 8.493 |
-| 5 | 100 | 108 638 | 851.237 | 8.512 |
+Asimismo, se incorporaron filtros para facilitar la exploración de los datos por año, categoría de producto y estado.
 
-- Promedio general: **8.5268 ms** por consulta.
-- Mínimo: 8.426 ms. Máximo: 8.653 ms. Diferencia: 0.227 ms.
+## Indicadores económicos
 
-## Conclusiones
+Se obtuvieron los siguientes valores a partir de la tabla de hechos:
 
-- Los tiempos fueron estables: la diferencia entre el mejor y el peor promedio es de unos 2.7 %, por debajo del 5 % planteado en H1.
-- La primera ejecución fue la más lenta, lo que es coherente con H2, aunque la diferencia es pequeña.
-- **Limitación:** no se comparó caché fría contra caché caliente, por lo que la estabilidad no puede atribuirse únicamente a la caché.
+| Indicador | Valor |
+|---|---:|
+| Suma de precios | 13,045,530.90 |
+| Suma de fletes | 2,170,889.01 |
+| Registros de ventas | 108,638 |
+
+## Experimentos
+
+En esta carpeta también se encuentran experimentos realizados para evaluar el rendimiento y comportamiento del entorno de Business Intelligence.
+
+Estas pruebas permiten comparar resultados, medir tiempos de ejecución y analizar el comportamiento de las consultas bajo diferentes condiciones.
+
+## Alcance
+
+La solución BI se centra en los pedidos entregados y en el análisis de la información comercial disponible en el conjunto de datos de Olist.
+
+Su finalidad es proporcionar una visión organizada de las ventas y del desempeño de los vendedores mediante indicadores y visualizaciones que faciliten la interpretación de los resultados.
+
+## Resultado
+
+Se obtuvo un Data Mart estructurado en SQL Server y una solución de análisis en Power BI, que permiten consultar y visualizar la información comercial de Olist desde distintas perspectivas.
