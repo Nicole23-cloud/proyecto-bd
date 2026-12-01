@@ -1,59 +1,68 @@
-# BI-08. Evaluación del rendimiento mediante ejecuciones repetidas y caché
+# Experimento de concurrencia en SQL Server con Python
 
-Prueba de rendimiento en **SQL Server** sobre la tabla `dbo.fact_ventas` de la base `DATAMART_OLIST`, para analizar la estabilidad de los tiempos de respuesta cuando se ejecuta la misma consulta de forma consecutiva.
+## Descripción del proyecto
+
+Este proyecto evalúa el rendimiento de SQL Server cuando varios usuarios ejecutan consultas simultáneamente sobre una misma tabla. Para ello, se utiliza Python con la librería `pyodbc`, que permite establecer conexiones con SQL Server y ejecutar consultas desde diferentes tareas concurrentes.
+
+El experimento busca observar cómo varían los tiempos de respuesta cuando aumenta la cantidad de usuarios que realizan consultas al mismo tiempo.
 
 ## Objetivo
 
-Evaluar el rendimiento de SQL Server mediante la ejecución repetida de una consulta, analizando la estabilidad de los tiempos de respuesta y el posible aprovechamiento de la caché del motor.
+Evaluar el comportamiento y los tiempos de respuesta de SQL Server ante diferentes niveles de concurrencia, simulando 1, 5 y 10 usuarios.
 
-## Hipótesis
+## Tecnologías utilizadas
 
-- **H1:** el tiempo promedio por consulta se mantiene estable entre las cinco ejecuciones, con una variación menor al 5 % entre el promedio más bajo y el más alto.
-- **H2:** las ejecuciones posteriores a la primera no son más lentas que esta, porque SQL Server puede reutilizar desde memoria las páginas ya leídas.
-- **H0:** los tiempos varían de forma importante (5 % o más) y no muestran un patrón asociado a la caché.
+- Python 3.14
+- SQL Server
+- ODBC Driver 18 for SQL Server
+- PyODBC
+- ThreadPoolExecutor
+- Base de datos: `DATAMART_OLIST`
 
-## Archivos
+## Consulta ejecutada
 
-| Archivo | Descripción |
-|---|---|
-| `BI-08_con_hipotesis.docx` | Informe con objetivo, hipótesis, código, resultados, análisis, conclusión y capturas |
-| `README_BI-08.md` | Este archivo |
+Se utilizó la siguiente consulta para obtener la cantidad de registros de la tabla de ventas:
 
-## Requisitos
+```sql
+SELECT COUNT_BIG(*)
+FROM dbo.fact_ventas;
+```
 
-- Microsoft SQL Server y SQL Server Management Studio (SSMS).
-- Base de datos `DATAMART_OLIST` con la tabla `dbo.fact_ventas`.
-- Permiso de lectura sobre la tabla. La prueba no modifica ni elimina registros.
+La consulta devuelve un total de 108638 registros.
 
-## Cómo ejecutar
+## Metodología del experimento
 
-1. Abrir una nueva consulta en SSMS y seleccionar `DATAMART_OLIST`.
-2. Pegar y ejecutar el bloque SQL de la sección 4 del informe (un único bloque que automatiza todo).
-3. El código usa dos bucles: uno externo (5 ejecuciones) y uno interno (100 consultas `COUNT_BIG(*)` por ejecución).
-4. Al terminar muestra dos resultados: el detalle de las 5 ejecuciones y el resumen (promedio general, mínimo y máximo).
+Se realizaron pruebas con tres escenarios:
 
-## Metodología
+- **1 usuario:** ejecuta una consulta por ronda.
+- **5 usuarios:** ejecutan cinco consultas concurrentemente por ronda.
+- **10 usuarios:** ejecutan diez consultas concurrentemente por ronda.
 
-- 5 ejecuciones × 100 consultas = **500 consultas** en total.
-- Se mide el tiempo total de cada grupo con `SYSDATETIME()` y `DATEDIFF_BIG` (en milisegundos).
-- Se calcula el promedio por consulta dividiendo entre 100.
-- No se limpió la caché del servidor.
+Cada escenario se repitió durante cinco rondas. Antes de iniciar las mediciones se ejecutó una consulta de calentamiento, cuyo resultado no fue incluido en los cálculos.
 
-## Resultados
+En total se realizaron 80 consultas:
 
-| Prueba | Consultas | Registros | Tiempo total (ms) | Promedio (ms) |
-|---|---|---|---|---|
-| 1 | 100 | 108 638 | 865.324 | 8.653 |
-| 2 | 100 | 108 638 | 854.984 | 8.550 |
-| 3 | 100 | 108 638 | 842.603 | 8.426 |
-| 4 | 100 | 108 638 | 849.292 | 8.493 |
-| 5 | 100 | 108 638 | 851.237 | 8.512 |
+| Usuarios | Rondas | Consultas por ronda | Total de consultas |
+|---|---:|---:|---:|
+| 1 | 5 | 1 | 5 |
+| 5 | 5 | 5 | 25 |
+| 10 | 5 | 10 | 50 |
+| **Total** | | | **80** |
 
-- Promedio general: **8.5268 ms** por consulta.
-- Mínimo: 8.426 ms. Máximo: 8.653 ms. Diferencia: 0.227 ms.
+## Indicadores evaluados
 
-## Conclusiones
+- **Tiempo promedio:** promedio de los tiempos individuales de ejecución de las consultas.
+- **Tiempo mínimo:** menor tiempo individual registrado.
+- **Tiempo máximo:** mayor tiempo individual registrado.
+- **Mediana:** valor central de los tiempos individuales ordenados.
+- **Consultas exitosas:** cantidad de consultas que finalizaron correctamente.
+- **Tiempo total del grupo:** tiempo transcurrido desde el inicio de las tareas concurrentes hasta que todas finalizaron en una ronda.
 
-- Los tiempos fueron estables: la diferencia entre el mejor y el peor promedio es de unos 2.7 %, por debajo del 5 % planteado en H1.
-- La primera ejecución fue la más lenta, lo que es coherente con H2, aunque la diferencia es pequeña.
-- **Limitación:** no se comparó caché fría contra caché caliente, por lo que la estabilidad no puede atribuirse únicamente a la caché.
+## Resultados obtenidos
+
+| Indicador | 1 usuario | 5 usuarios | 10 usuarios |
+|---|---:|---:|---:|
+| Consultas realizadas | 5 | 25 | 50 |
+| Tiempo promedio (ms) | 10.390 | 13.098 | 14.312 |
+| Mediana (ms) | 8.989 | 12.636 | 13.650 |
+| Tiempo mínimo (ms) |
